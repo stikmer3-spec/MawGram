@@ -72,6 +72,34 @@ jobs:
           sdk: ${{ env.SDK }}
           toolset: '14.44'
 
+      - name: Ensure ATL headers are visible at VC\atlmfc for breakpad
+        shell: pwsh
+        run: |
+          $vcDir = $env:VCINSTALLDIR.TrimEnd('\')
+          $target = Join-Path $vcDir "atlmfc"
+          if (-not (Test-Path (Join-Path $target "include\atlbase.h"))) {
+            $found = Get-ChildItem (Join-Path $vcDir "Tools\MSVC") -Directory -ErrorAction SilentlyContinue |
+              ForEach-Object { Join-Path $_.FullName "atlmfc" } |
+              Where-Object { Test-Path (Join-Path $_ "include\atlbase.h") } |
+              Select-Object -First 1
+            if ($found) {
+              Write-Host "Linking $target -> $found"
+              cmd /c mklink /J "$target" "$found"
+            } else {
+              Write-Host "ATL not found locally, installing Microsoft.VisualStudio.Component.VC.ATL..."
+              $inst = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe"
+              $vsRoot = Split-Path $vcDir -Parent
+              Start-Process -FilePath $inst -Wait -ArgumentList "modify","--installPath","`"$vsRoot`"","--add","Microsoft.VisualStudio.Component.VC.ATL","--quiet","--norestart"
+              $found = Get-ChildItem (Join-Path $vcDir "Tools\MSVC") -Directory -ErrorAction SilentlyContinue |
+                ForEach-Object { Join-Path $_.FullName "atlmfc" } |
+                Where-Object { Test-Path (Join-Path $_ "include\atlbase.h") } |
+                Select-Object -First 1
+              if ($found -and -not (Test-Path $target)) {
+                cmd /c mklink /J "$target" "$found"
+              }
+            }
+          }
+
       - name: Configure NuGet sources
         run: |
           nuget sources Disable -Name "Microsoft Visual Studio Offline Packages"
