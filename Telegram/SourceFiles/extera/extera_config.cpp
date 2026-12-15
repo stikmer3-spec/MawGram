@@ -218,7 +218,7 @@ constexpr auto kSaveDelay = crl::time(1000);
 		{ u"changelog_seen"_q, 700400402 },
 		{ u"notify_sound"_q, QString() },
 		{ u"ringtone_sound"_q, QString() },
-		{ u"cats_enabled"_q, true },
+		{ u"cats_enabled"_q, false },
 		{ u"cats_skin"_q, 1 },
 		{ u"cats_count"_q, 5 },
 		{ u"cats_size"_q, 160 },
@@ -246,7 +246,7 @@ constexpr auto kSaveDelay = crl::time(1000);
 		{ u"ai_chat_history"_q, 3 },
 		{ u"ai_chat_streaming"_q, true },
 		{ u"ai_chat_temperature"_q, 10 },
-		{ u"plugins_enabled"_q, true },
+		{ u"plugins_enabled"_q, false },
 		{ u"plugins_pinned"_q, QString() },
 		{ u"plugins_developer_mode"_q, true },
 		{ u"plugins_compact_view"_q, false },
@@ -263,7 +263,7 @@ constexpr auto kSaveDelay = crl::time(1000);
 		{ u"ai_chat_llm_key"_q, QString() },
 		{ u"ai_chat_llm_model"_q, u"opencode/big-pickle"_q },
 		{ u"ai_chat_llm_endpoint"_q, QString() },
-		{ u"plugins_unknown_sources"_q, true },
+		{ u"plugins_unknown_sources"_q, false },
 		{ u"plugins_safe_mode"_q, false },
 		{ u"plugins_guard_level"_q, 2 },
 
@@ -349,9 +349,9 @@ constexpr auto kSaveDelay = crl::time(1000);
 
 		{ u"maw_opt_static_md3e"_q, false },
 		{ u"maw_opt_lite_glass"_q, false },
-		{ u"maw_opt_video_lite"_q, false },
+		{ u"maw_opt_video_lite"_q, true },
 		{ u"maw_opt_pause_bg"_q, true },
-		{ u"maw_opt_aggressive_gc"_q, false },
+		{ u"maw_opt_aggressive_gc"_q, true },
 	};
 	return result;
 }

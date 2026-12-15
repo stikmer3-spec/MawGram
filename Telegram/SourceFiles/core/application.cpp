@@ -15,6 +15,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "extera/extera_streamer.h"
 #include "extera/extera_plugins.h"
 #include "extera/maw_bass_sounds.h"
+#include "extera/maw_glass.h"
+#include <QtGui/QPixmapCache>
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
 
 #include "ui/widgets/checkbox.h"
 
@@ -411,6 +416,19 @@ Application::Application()
 			? Mode::IconsOnly
 			: Mode::TextAndIcons);
 	}, _lifetime);
+	static auto bgTrimTimer = base::Timer([] {
+		if (QGuiApplication::applicationState() == Qt::ApplicationActive) {
+			return;
+		}
+		Maw::Glass::InvalidateCache();
+		QPixmapCache::clear();
+#ifdef Q_OS_WIN
+		::SetProcessWorkingSetSize(
+			::GetCurrentProcess(),
+			SIZE_T(-1),
+			SIZE_T(-1));
+#endif
+	});
 	QObject::connect(
 		qApp,
 		&QGuiApplication::applicationStateChanged,
@@ -420,8 +438,10 @@ Application::Application()
 					? u"app_resume"_q
 					: u"app_pause"_q);
 			if (state == Qt::ApplicationActive) {
+				bgTrimTimer.cancel();
 				return;
 			}
+			bgTrimTimer.callOnce(5000);
 			const auto window = activePrimaryWindow();
 			if (!window || !window->widget()->isMinimized()) {
 				return;

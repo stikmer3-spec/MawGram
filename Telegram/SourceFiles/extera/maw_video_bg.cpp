@@ -84,8 +84,8 @@ extern "C" {
 namespace Maw::VideoBg {
 namespace {
 
-constexpr auto kMaxVideoDecodeDim = 1280;
-constexpr auto kMaxImageDecodeDim = 1920;
+constexpr auto kMaxVideoDecodeDim = 960;
+constexpr auto kMaxImageDecodeDim = 1280;
 constexpr auto kThumbW = 320;
 constexpr auto kThumbH = 200;
 constexpr auto kFitCover = 0;
@@ -94,9 +94,9 @@ constexpr auto kFitStretch = 2;
 constexpr auto kTargetStaleFrames = uint64_t(90);
 constexpr auto kSlotKeepAlive = crl::time(2000);
 constexpr auto kVideoIdleTimeout = crl::time(7000);
-constexpr auto kMaxConcurrentVideoSlots = size_t(2);
-constexpr auto kMaxImageCacheEntries = size_t(4);
-constexpr auto kMaxProcessedImageEntries = size_t(6);
+constexpr auto kMaxConcurrentVideoSlots = size_t(1);
+constexpr auto kMaxImageCacheEntries = size_t(2);
+constexpr auto kMaxProcessedImageEntries = size_t(2);
 
 const auto kKeyLibrary = u"maw_wallpapers_library"_q;
 const auto kKeyActiveId = u"maw_wallpapers_active_id"_q;

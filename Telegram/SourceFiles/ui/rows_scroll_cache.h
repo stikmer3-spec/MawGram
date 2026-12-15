@@ -55,8 +55,8 @@ public:
 	void clear();
 
 private:
-	static constexpr auto kLimit = 256;
-	static constexpr auto kMemoryLimit = 32 * 1024 * 1024;
+	static constexpr auto kLimit = 64;
+	static constexpr auto kMemoryLimit = 8 * 1024 * 1024;
 
 	base::flat_map<uint64, QImage> _images;
 	base::Timer _stopTimer;
