@@ -132,9 +132,10 @@ jobs:
         shell: pwsh
         run: |
           $p = "$env:TBUILD\$env:REPO_NAME\Telegram\build\prepare\prepare.py"
-          $txt = Get-Content $p -Raw
-          $txt = $txt -replace '    cd tools\\windows\\dump_syms\r?\n    gyp dump_syms\.gyp --format=msvs\r?\n    msbuild -m dump_syms\.vcxproj[^\r\n]*', '    rem skipped dump_syms'
-          [System.IO.File]::WriteAllText($p, $txt, [System.Text.UTF8Encoding]::new($false))
+          $lines = Get-Content $p | Where-Object { $_ -notmatch 'tools\\+windows\\+dump_syms|dump_syms\.gyp|dump_syms\.vcxproj' }
+          Set-Content -Path $p -Value $lines -Encoding UTF8
+          if (Select-String -Path $p -Pattern 'dump_syms\.vcxproj') { throw 'Failed to strip dump_syms!' }
+          Write-Host "Successfully stripped dump_syms from prepare.py"
 
       - name: Build Libraries (Release)
         run: |
