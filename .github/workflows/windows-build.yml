@@ -99,6 +99,15 @@ jobs:
               }
             }
           }
+          $atlLibX64 = Join-Path $target "lib\x64"
+          $atlLibAmd64 = Join-Path $target "lib\amd64"
+          if ((Test-Path $atlLibX64) -and -not (Test-Path $atlLibAmd64)) {
+            cmd /c mklink /J "$atlLibAmd64" "$atlLibX64"
+          }
+          if (Test-Path $atlLibX64) {
+            "LIB=$env:LIB;$atlLibX64" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+            Write-Host "Added $atlLibX64 to LIB"
+          }
 
       - name: Configure NuGet sources
         run: |
