@@ -53,6 +53,10 @@ jobs:
           submodules: recursive
           path: ${{ env.TBUILD }}\${{ env.REPO_NAME }}
 
+      - name: Link TBuild\tdesktop -> TBuild\MawGram for prepare.py
+        run: |
+          if not exist %TBUILD%\tdesktop mklink /J %TBUILD%\tdesktop %TBUILD%\%REPO_NAME%
+
       - name: Read SDK version and compute cache key
         shell: bash
         run: |
