@@ -128,6 +128,14 @@ jobs:
           key: win-x64-rel-libs-${{ env.CACHE_KEY }}
           restore-keys: win-x64-rel-libs-
 
+      - name: Skip dump_syms in breakpad (crash reports disabled)
+        shell: pwsh
+        run: |
+          $p = "$env:TBUILD\$env:REPO_NAME\Telegram\build\prepare\prepare.py"
+          $txt = Get-Content $p -Raw
+          $txt = $txt -replace '    cd tools\\windows\\dump_syms\r?\n    gyp dump_syms\.gyp --format=msvs\r?\n    msbuild -m dump_syms\.vcxproj[^\r\n]*', '    rem skipped dump_syms'
+          [System.IO.File]::WriteAllText($p, $txt, [System.Text.UTF8Encoding]::new($false))
+
       - name: Build Libraries (Release)
         run: |
           set CARGO_INCREMENTAL=0
