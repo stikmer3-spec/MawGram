@@ -154,25 +154,30 @@ jobs:
           %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat silent
 
       - name: Save ThirdParty cache
-        if: always()
+        if: false
         uses: actions/cache/save@v4
         with:
           path: ${{ env.TBUILD }}\ThirdParty
           key: win-x64-third-party-${{ env.CACHE_KEY }}-${{ github.run_id }}
 
       - name: Save Libraries cache
-        if: always()
+        if: false
         uses: actions/cache/save@v4
         with:
           path: ${{ env.LibrariesPath }}
           key: win-x64-rel-libs-${{ env.CACHE_KEY }}-${{ github.run_id }}
 
-      - name: Prune Libraries to free disk space
-        shell: bash
+      - name: Aggressive prune of Libraries & Debug artifacts to free disk space
+        shell: pwsh
         run: |
-          if [ -f "$TBUILD/$REPO_NAME/Telegram/build/libraries_prune.sh" ]; then
-            bash "$TBUILD/$REPO_NAME/Telegram/build/libraries_prune.sh" "$LibrariesPath" tdesktop_rust/out -name '*.lib' -o -name '*.a' -o -name '*.exe' -o -name '*.h' -o -name '*.hpp' -o -name '*.inc' -o -name '*.cmake' -o -name '*.pc' -o -path '*/include/*' -o -path '*/objects-*' -o -path '*/cache_keys/*' -o -path '*/patches/*' -o -path '*/nv-codec-headers/*' -o -path '*/src/wallet_engine/*'
-          fi
+          $before = (Get-PSDrive C).Free / 1GB
+          # Remove huge .obj, .pdb, .ilk, .git and debug build dirs not needed for Release build
+          Get-ChildItem "$env:LibrariesPath" -Recurse -Force -Include "*.obj","*.pdb","*.ilk","*.idb" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+          Get-ChildItem "$env:LibrariesPath" -Recurse -Force -Directory -Include ".git","builddir-debug","Debug","Debug_x64","test","tests","examples","doc","docs" -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          # Also remove rust target debug/incremental and big third-party caches
+          Remove-Item "$env:LibrariesPath\tdesktop_rust\target" -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item "$env:TBUILD\ThirdParty\rust\cargo\registry\src" -Recurse -Force -ErrorAction SilentlyContinue
+          Write-Host ('Disk free: {0:N1} GB -> {1:N1} GB' -f $before, ((Get-PSDrive C).Free / 1GB))
 
       - name: Configure and build MawGram (Release x64)
         run: |
@@ -182,6 +187,7 @@ jobs:
             -D TDESKTOP_API_TEST=ON ^
             -D CMAKE_CONFIGURATION_TYPES=Release ^
             -D CMAKE_COMPILE_WARNING_AS_ERROR=OFF ^
+            -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT= ^
             -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON ^
             -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
           cmake --build ..\out --config Release --parallel
