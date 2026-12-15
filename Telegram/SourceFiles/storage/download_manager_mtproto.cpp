@@ -37,16 +37,16 @@ constexpr auto kMaxSessionsCount = 8;
 }
 
 [[nodiscard]] std::size_t StartSessionsCount() {
-	return std::size_t(1 + DownloadBoost());
+	return std::size_t(2 + DownloadBoost());
 }
 constexpr auto kMaxTrackedSessionRemoves = 64;
-constexpr auto kRetryAddSessionTimeout = 8 * crl::time(1000);
-constexpr auto kRetryAddSessionSuccesses = 3;
+constexpr auto kRetryAddSessionTimeout = 4 * crl::time(1000);
+constexpr auto kRetryAddSessionSuccesses = 2;
 constexpr auto kMaxTrackedSuccesses = kRetryAddSessionSuccesses
 	* kMaxTrackedSessionRemoves;
-constexpr auto kRemoveSessionAfterTimeouts = 4;
+constexpr auto kRemoveSessionAfterTimeouts = 2;
 constexpr auto kResetDownloadPrioritiesTimeout = crl::time(200);
-constexpr auto kBadRequestDurationThreshold = 8 * crl::time(1000);
+constexpr auto kBadRequestDurationThreshold = 4 * crl::time(1000);
 
 // Each (session remove by timeouts) we wait for time:
 // kRetryAddSessionTimeout * max(removesCount, kMaxTrackedSessionRemoves)

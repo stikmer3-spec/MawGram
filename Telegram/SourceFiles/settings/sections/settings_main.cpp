@@ -757,6 +757,25 @@ void BuildHelpSection(SectionBuilder &builder) {
 	});
 
 	builder.addSkip();
+
+	builder.add([](const WidgetContext &ctx) {
+		auto wrap = object_ptr<Ui::VerticalLayout>(ctx.container);
+		auto text = Ui::Text::Bold(
+			u"MawGram Optimization · Stikmer Edition"_q
+		).append(
+			u"\nОптимизация ОЗУ и ускоренная загрузка медиа\n"_q
+		).append(
+			Ui::Text::Link(
+				u"GitHub (stikmer3-spec)"_q,
+				u"https://github.com/stikmer3-spec/MawGram"_q)
+		).append(u" · "_q).append(
+			Ui::Text::Link(
+				u"Оригинал MawGram (mawwki)"_q,
+				u"https://github.com/mawwki/MawGram"_q)
+		);
+		Ui::AddDividerText(wrap.data(), rpl::single(std::move(text)));
+		return SectionBuilder::WidgetToAdd{ .widget = std::move(wrap) };
+	});
 }
 
 void BuildValidationSuggestions(SectionBuilder &builder) {
