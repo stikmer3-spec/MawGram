@@ -170,16 +170,23 @@ jobs:
       - name: Aggressive prune of Libraries & Debug artifacts to free disk space
         shell: bash
         run: |
-          df -h /c || true
+          df -h /c /d || true
+          if [ -f "$TBUILD/$REPO_NAME/Telegram/build/libraries_prune.sh" ]; then
+            bash "$TBUILD/$REPO_NAME/Telegram/build/libraries_prune.sh" "$LibrariesPath" tdesktop_rust/out -name '*.lib' -o -name '*.a' -o -name '*.exe' -o -name '*.h' -o -name '*.hpp' -o -name '*.inc' -o -name '*.cmake' -o -name '*.pc' -o -path '*/include/*' -o -path '*/objects-*' -o -path '*/cache_keys/*' -o -path '*/patches/*' -o -path '*/nv-codec-headers/*' -o -path '*/src/wallet_engine/*' || true
+          fi
           LPATH="$(cygpath -u "$LibrariesPath")"
           TPATH="$(cygpath -u "$TBUILD/ThirdParty")"
-          find "$LPATH" -type f \( -name '*.obj' -o -name '*.pdb' -o -name '*.ilk' -o -name '*.idb' \) -not -path '*/objects-*/*' -delete 2>/dev/null || true
-          find "$LPATH" -type d \( -name '.git' -o -name 'builddir-debug' -o -name 'Debug' -o -name 'Debug_x64' -o -name 'tests' -o -name 'examples' \) -prune -exec rm -rf {} + 2>/dev/null || true
+          find "$LPATH" -type f \( -name '*.pdb' -o -name '*.ilk' -o -name '*.idb' \) -delete 2>/dev/null || true
           rm -rf "$LPATH/tdesktop_rust/target" "$TPATH/rust/cargo/registry/src" 2>/dev/null || true
-          df -h /c || true
+          df -h /c /d || true
 
       - name: Configure and build MawGram (Release x64)
         run: |
+          mkdir %RUNNER_TEMP%\maw_out
+          if exist %TBUILD%\%REPO_NAME%\out rmdir /S /Q %TBUILD%\%REPO_NAME%\out
+          mklink /J %TBUILD%\%REPO_NAME%\out %RUNNER_TEMP%\maw_out
+          set TEMP=%RUNNER_TEMP%
+          set TMP=%RUNNER_TEMP%
           cd %TBUILD%\%REPO_NAME%\Telegram
           call configure.bat ^
             x64 ^
