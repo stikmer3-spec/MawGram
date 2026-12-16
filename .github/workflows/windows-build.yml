@@ -168,16 +168,15 @@ jobs:
           key: win-x64-rel-libs-${{ env.CACHE_KEY }}-${{ github.run_id }}
 
       - name: Aggressive prune of Libraries & Debug artifacts to free disk space
-        shell: pwsh
+        shell: bash
         run: |
-          $before = (Get-PSDrive C).Free / 1GB
-          # Remove huge .obj, .pdb, .ilk, .git and debug build dirs not needed for Release build
-          Get-ChildItem "$env:LibrariesPath" -Recurse -Force -Include "*.obj","*.pdb","*.ilk","*.idb" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
-          Get-ChildItem "$env:LibrariesPath" -Recurse -Force -Directory -Include ".git","builddir-debug","Debug","Debug_x64","test","tests","examples","doc","docs" -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-          # Also remove rust target debug/incremental and big third-party caches
-          Remove-Item "$env:LibrariesPath\tdesktop_rust\target" -Recurse -Force -ErrorAction SilentlyContinue
-          Remove-Item "$env:TBUILD\ThirdParty\rust\cargo\registry\src" -Recurse -Force -ErrorAction SilentlyContinue
-          Write-Host ('Disk free: {0:N1} GB -> {1:N1} GB' -f $before, ((Get-PSDrive C).Free / 1GB))
+          df -h /c || true
+          LPATH="$(cygpath -u "$LibrariesPath")"
+          TPATH="$(cygpath -u "$TBUILD/ThirdParty")"
+          find "$LPATH" -type f \( -name '*.obj' -o -name '*.pdb' -o -name '*.ilk' -o -name '*.idb' \) -delete 2>/dev/null || true
+          find "$LPATH" -type d \( -name '.git' -o -name 'builddir-debug' -o -name 'Debug' -o -name 'Debug_x64' -o -name 'tests' -o -name 'examples' \) -prune -exec rm -rf {} + 2>/dev/null || true
+          rm -rf "$LPATH/tdesktop_rust/target" "$TPATH/rust/cargo/registry/src" 2>/dev/null || true
+          df -h /c || true
 
       - name: Configure and build MawGram (Release x64)
         run: |
