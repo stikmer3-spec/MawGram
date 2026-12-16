@@ -1477,8 +1477,11 @@ PyObject *NativeWebviewOpen(PyObject *self, PyObject *args) {
 	const auto owner = SandboxOwnerNow();
 	auto netOff = owner.isEmpty() || owner == u"<unknown>"_q;
 	if (!netOff) {
-		const auto rules = SandboxQuery(u"permissions"_q, owner).toString();
-		const auto net = QJsonDocument::fromJson(rules.toUtf8()).object().value(u"net"_q).toArray();
+		const auto rulesVal = SandboxQuery(u"permissions"_q, owner);
+		const auto rulesObj = rulesVal.isObject()
+			? rulesVal.toObject()
+			: QJsonDocument::fromJson(rulesVal.toString().toUtf8()).object();
+		const auto net = rulesObj.value(u"net"_q).toArray();
 		for (const auto &rule : net) {
 			const auto entry = rule.toObject();
 			if (entry.value(u"key"_q).toString() == u"*"_q

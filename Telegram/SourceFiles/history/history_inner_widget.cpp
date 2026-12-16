@@ -210,7 +210,7 @@ struct HistoryInnerMotion {
 	});
 	return m;
 }
-constexpr auto kUnloadHeavyPartsPages = 2;
+constexpr auto kUnloadHeavyPartsPages = 1;
 constexpr auto kClearUserpicsAfter = 50;
 
 // Helper binary search for an item in a list that is not completely

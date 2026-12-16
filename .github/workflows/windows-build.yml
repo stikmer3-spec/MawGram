@@ -173,7 +173,7 @@ jobs:
           df -h /c || true
           LPATH="$(cygpath -u "$LibrariesPath")"
           TPATH="$(cygpath -u "$TBUILD/ThirdParty")"
-          find "$LPATH" -type f \( -name '*.obj' -o -name '*.pdb' -o -name '*.ilk' -o -name '*.idb' \) -delete 2>/dev/null || true
+          find "$LPATH" -type f \( -name '*.obj' -o -name '*.pdb' -o -name '*.ilk' -o -name '*.idb' \) -not -path '*/objects-*/*' -delete 2>/dev/null || true
           find "$LPATH" -type d \( -name '.git' -o -name 'builddir-debug' -o -name 'Debug' -o -name 'Debug_x64' -o -name 'tests' -o -name 'examples' \) -prune -exec rm -rf {} + 2>/dev/null || true
           rm -rf "$LPATH/tdesktop_rust/target" "$TPATH/rust/cargo/registry/src" 2>/dev/null || true
           df -h /c || true
